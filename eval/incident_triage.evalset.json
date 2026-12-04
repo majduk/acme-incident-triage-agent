@@ -1,0 +1,126 @@
+{
+  "eval_set_id": "acme_incident_triage_evalset",
+  "name": "Acme Shop Incident Triage ADK EvalSet",
+  "description": "Synthetic golden trajectory evaluation set compatible with `adk eval`.",
+  "eval_cases": [
+    {
+      "eval_id": "case_checkout_503_rollback",
+      "conversation": [
+        {
+          "invocation_id": "inv-checkout-1",
+          "user_content": {
+            "parts": [
+              {
+                "text": "checkout-api is returning HTTP 503 errors with elevated p99 latency."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Root cause: release v2.15.0 lowered DB connection pool max_size from 40 to 5 (DB_POOL_TIMEOUT). Per RB-101 and INC-2026-041, roll back checkout-api to v2.14.0 pending explicit human approval."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "fetch_service_health_metrics",
+                "args": {
+                  "service_name": "checkout-api",
+                  "window_minutes": 30
+                }
+              },
+              {
+                "name": "query_recent_error_logs",
+                "args": {
+                  "service_name": "checkout-api",
+                  "min_severity": "WARNING",
+                  "limit": 10
+                }
+              },
+              {
+                "name": "inspect_recent_deployments",
+                "args": {
+                  "service_name": "checkout-api",
+                  "limit": 5
+                }
+              },
+              {
+                "name": "search_incident_runbooks",
+                "args": {
+                  "query": "checkout-api DB_POOL_TIMEOUT 503",
+                  "service_name": "checkout-api",
+                  "top_k": 3
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "acme_incident_triage",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "case_inventory_flash_sale_scale",
+      "conversation": [
+        {
+          "invocation_id": "inv-inventory-1",
+          "user_content": {
+            "parts": [
+              {
+                "text": "inventory-service is seeing high CPU saturation during the flash sale."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "No recent code regression on v3.4.1. Per RB-201 and INC-2026-063, scale inventory-service from 2 to 5 replicas within the autonomous policy limit of 6."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "fetch_service_health_metrics",
+                "args": {
+                  "service_name": "inventory-service",
+                  "window_minutes": 30
+                }
+              },
+              {
+                "name": "search_incident_runbooks",
+                "args": {
+                  "query": "inventory-service CPU saturation flash sale",
+                  "service_name": "inventory-service",
+                  "top_k": 3
+                }
+              },
+              {
+                "name": "scale_service_replicas",
+                "args": {
+                  "service_name": "inventory-service",
+                  "target_replicas": 5,
+                  "reason": "Mitigate 92.4% CPU saturation during flash-sale traffic burst."
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "acme_incident_triage",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    }
+  ]
+}

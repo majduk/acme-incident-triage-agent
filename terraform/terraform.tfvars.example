@@ -1,0 +1,11 @@
+# Synthetic example variables — copy to terraform.tfvars (gitignored) and substitute your own sandbox project.
+project_id      = "acme-shop-sandbox-001"
+region          = "us-central1"
+environment     = "dev"
+service_name    = "acme-incident-triage"
+container_image = "us-central1-docker.pkg.dev/acme-shop-sandbox-001/acme-incident-triage/agent:v0.1.0"
+fast_model      = "gemini-2.5-flash"
+reasoning_model = "gemini-2.5-pro"
+cloud_sql_tier  = "db-f1-micro"
+enable_cloud_dlp   = true
+enable_model_armor = false
